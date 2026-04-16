@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paixão de Alice 🍬</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose:    #e8637a;
+    --rose-d:  #c94060;
+    --cream:   #fdf6ef;
+    --sand:    #f5e8d8;
+    --caramel: #c8895a;
+    --brown:   #3d1f0d;
+    --mint:    #7ec8a4;
+    --text:    #2e1a10;
+    --muted:   #8a6a58;
+    --card:    #ffffff;
+    --border:  rgba(200,137,90,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ─── NOISE TEXTURE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ─── PIX BANNER ─── */
+  #pix-banner {
+    background: linear-gradient(135deg, var(--rose-d), var(--rose));
+    color: #fff;
+    padding: 10px 20px;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    flex-wrap: wrap;
+  }
+  #pix-banner strong { font-weight: 600; }
+  #pix-banner .pix-key {
+    background: rgba(255,255,255,0.2);
+    padding: 3px 10px; border-radius: 20px;
+    font-weight: 500; cursor: pointer;
+    transition: background .2s;
+  }
+  #pix-banner .pix-key:hover { background: rgba(255,255,255,0.35); }
+
+  /* ─── HEADER ─── */
+  header {
+    text-align: center;
+    padding: 48px 20px 32px;
+    position: relative;
+  }
+  .logo-wrap { display: inline-block; position: relative; }
+  .logo-deco {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(38px, 7vw, 64px);
+    font-weight: 700;
+    color: var(--brown);
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .logo-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--rose);
+    font-size: clamp(14px, 2.5vw, 18px);
+    display: block;
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+  }
+  .logo-hearts {
+    position: absolute;
+    font-size: 22px;
+    top: -10px; right: -30px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0) rotate(-5deg); }
+    50%      { transform: translateY(-8px) rotate(5deg); }
+  }
+  .header-tagline {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+
+  /* ─── NAV TABS ─── */
+  .nav {
+    display: flex; justify-content: center; gap: 8px;
+    padding: 0 20px 28px;
+  }
+  .nav button {
+    padding: 9px 22px;
+    border-radius: 30px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .nav button.active,
+  .nav button:hover {
+    background: var(--rose);
+    border-color: var(--rose);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(232,99,122,.3);
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  main { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* ─── VIEWS ─── */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── CATALOG GRID ─── */
+  .catalog-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-style: italic;
+    font-size: 16px;
+  }
+  .catalog-empty span { font-size: 40px; display: block; margin-bottom: 12px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+    position: relative;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(61,31,13,.1); }
+
+  .card-thumb {
+    height: 110px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 52px;
+    background: linear-gradient(135deg, var(--sand), #fce4e4);
+  }
+
+  .card-body { padding: 16px; }
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--brown);
+    margin-bottom: 4px;
+  }
+  .card-price {
+    color: var(--rose-d);
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+  .stock-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+  .stock-ok   { background: #eafaf2; color: #2e7d55; }
+  .stock-low  { background: #fff8e1; color: #b8860b; }
+  .stock-none { background: #fdecea; color: #b71c1c; }
+
+  .btn-reserve {
+    width: 100%;
+    padding: 10px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--rose), var(--rose-d));
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    box-shadow: 0 3px 12px rgba(232,99,122,.3);
+  }
+  .btn-reserve:hover   { opacity: .88; }
+  .btn-reserve:active  { transform: scale(.97); }
+  .btn-reserve:disabled {
+    background: #ddd; color: #999;
+    cursor: not-allowed; box-shadow: none;
+  }
+
+  /* ─── MODAL ─── */
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(61,31,13,.45);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .overlay.open { display: flex; animation: fadeIn .2s ease; }
+
+  .modal {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 32px;
+    max-width: 400px; width: 100%;
+    box-shadow: 0 24px 60px rgba(61,31,13,.2);
+    position: relative;
+    text-align: center;
+  }
+  .modal-emoji { font-size: 48px; margin-bottom: 12px; display: block; }
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--brown);
+    margin-bottom: 6px;
+  }
+  .modal p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+  .modal input[type="text"] {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: var(--cream);
+    outline: none;
+    transition: border-color .2s;
+    margin-bottom: 16px;
+  }
+  .modal input:focus { border-color: var(--rose); }
+  .modal .btn-confirm {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(135deg, var(--rose), var(--rose-d));
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: opacity .2s;
+    margin-bottom: 10px;
+  }
+  .modal .btn-confirm:hover { opacity: .88; }
+  .modal .btn-cancel {
+    background: none; border: none;
+    color: var(--muted); font-size: 13px;
+    cursor: pointer; padding: 4px;
+  }
+  .modal-pix {
+    margin-top: 20px;
+    padding: 16px;
+    background: var(--sand);
+    border-radius: 14px;
+    font-size: 13px;
+    color: var(--brown);
+  }
+  .modal-pix strong { display: block; font-size: 15px; margin-bottom: 4px; }
+
+  /* QR Code placeholder */
+  .qr-placeholder {
+    width: 100px; height: 100px;
+    margin: 10px auto 8px;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--muted);
+    text-align: center; padding: 8px;
+    line-height: 1.3;
+  }
+
+  /* ─── RESERVAS VIEW ─── */
+  .reservations-list { display: flex; flex-direction: column; gap: 12px; }
+  .res-card {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .res-card.paid { border-color: var(--mint); background: #f0faf5; }
+  .res-info { display: flex; flex-direction: column; gap: 3px; }
+  .res-name { font-weight: 600; font-size: 15px; color: var(--brown); }
+  .res-detail { font-size: 13px; color: var(--muted); }
+  .res-actions { display: flex; gap: 8px; align-items: center; }
+  .badge-paid   { background: #c8f0dc; color: #1b6b3a; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge-pend   { background: #fff3cd; color: #856404; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .btn-sm {
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: none;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+  .btn-sm:hover { opacity: .8; }
+  .btn-pay   { background: var(--mint); color: #1a5c38; }
+  .btn-del   { background: #fdecea; color: #b71c1c; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--brown);
+    margin-bottom: 20px;
+  }
+  .summary-bar {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    padding: 16px 20px;
+    display: flex; gap: 24px; flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .sum-item { display: flex; flex-direction: column; }
+  .sum-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .sum-val { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--brown); font-weight: 700; }
+  .sum-val.rose { color: var(--rose-d); }
+  .sum-val.mint { color: #2e7d55; }
+
+  /* ─── ADMIN VIEW ─── */
+  .admin-gate {
+    max-width: 380px; margin: 0 auto;
+    text-align: center; padding: 48px 20px;
+  }
+  .admin-gate h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px; color: var(--brown); margin-bottom: 8px;
+  }
+  .admin-gate p { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .form-group { margin-bottom: 14px; text-align: left; }
+  .form-group label { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--cream);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-group input:focus { border-color: var(--rose); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, var(--rose), var(--rose-d));
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: opacity .2s;
+  }
+  .btn-primary:hover { opacity: .88; }
+
+  .admin-panel { display: flex; flex-direction: column; gap: 24px; }
+  .panel-section {
+    background: var(--card);
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    padding: 24px;
+  }
+  .panel-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; color: var(--brown);
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .product-row {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .product-row:last-child { border-bottom: none; }
+  .product-row-info { font-size: 14px; color: var(--text); }
+  .product-row-info span { color: var(--muted); font-size: 12px; }
+  .btn-edit { background: var(--sand); color: var(--caramel); }
+  .btn-add-icon {
+    background: none; border: 2px dashed var(--border);
+    color: var(--muted); border-radius: 12px;
+    padding: 10px; width: 100%; cursor: pointer;
+    font-size: 13px; margin-top: 10px;
+    transition: all .2s;
+  }
+  .btn-add-icon:hover { border-color: var(--rose); color: var(--rose); }
+
+  .inline-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: end; }
+  @media (max-width: 600px) { .inline-form { grid-template-columns: 1fr 1fr; } }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--brown);
+    color: #fff; padding: 12px 24px; border-radius: 30px;
+    font-size: 14px; font-weight: 500;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s; z-index: 500;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  .btn-logout {
+    background: none; border: none;
+    color: var(--muted); font-size: 13px;
+    cursor: pointer; text-decoration: underline; margin-top: 10px;
+  }
+
+  #btn-admin-in-header {
+    position: absolute; top: 16px; right: 16px;
+    font-size: 20px; cursor: pointer; background: none; border: none;
+    opacity: .4; transition: opacity .2s;
+  }
+  #btn-admin-in-header:hover { opacity: .9; }
+
+  hr.divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  /* cloud decorations */
+  .deco {
+    position: fixed; pointer-events: none; z-index: -1;
+    font-size: 80px; opacity: .06; user-select: none;
+  }
+  .deco-1 { top: 10vh; left: 2vw; transform: rotate(-20deg); }
+  .deco-2 { bottom: 15vh; right: 3vw; transform: rotate(15deg); }
+
+  .empty-res {
+    text-align: center; padding: 40px;
+    color: var(--muted); font-size: 15px; font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<!-- Noise deco -->
+<div class="deco deco-1">🍬</div>
+<div class="deco deco-2">🧁</div>
+
+<!-- PIX Banner -->
+<div id="pix-banner">
+  <span>💸 Pagamento via Pix —</span>
+  <strong>Paixão de Alice</strong>
+  <span class="pix-key" onclick="copyPix()" title="Clique para copiar">📋 paixaode.alice@gmail.com</span>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo-wrap">
+    <div class="logo-deco">Paixão de Alice</div>
+    <span class="logo-sub">Doces artesanais com amor ✦</span>
+    <span class="logo-hearts">🌸</span>
+  </div>
+  <p class="header-tagline">Escolha seu docinho e reserve em segundos</p>
+  <button id="btn-admin-in-header" onclick="showView('admin')" title="Admin">⚙️</button>
+</header>
+
+<!-- Nav -->
+<div class="nav">
+  <button class="active" onclick="showView('catalog')" id="tab-catalog">🍫 Cardápio</button>
+  <button onclick="showView('reservations')" id="tab-reservations">📋 Minhas Reservas</button>
+  <button onclick="showView('admin')" id="tab-admin">🔐 Admin</button>
+</div>
+
+<!-- Main -->
+<main>
+
+  <!-- ── CATALOG ── -->
+  <div class="view active" id="view-catalog">
+    <div id="catalog-grid" class="grid"></div>
+    <div id="catalog-empty" class="catalog-empty" style="display:none">
+      <span>🍬</span>Nenhum doce disponível hoje.<br>Volte mais tarde!
+    </div>
+  </div>
+
+  <!-- ── RESERVATIONS ── -->
+  <div class="view" id="view-reservations">
+    <div class="section-title">📋 Reservas do Dia</div>
+    <div class="summary-bar" id="summary-bar"></div>
+    <div class="reservations-list" id="reservations-list"></div>
+  </div>
+
+  <!-- ── ADMIN ── -->
+  <div class="view" id="view-admin">
+    <!-- Gate -->
+    <div class="admin-gate" id="admin-gate">
+      <div style="font-size:48px;margin-bottom:12px">🔐</div>
+      <h2>Área da Alice</h2>
+      <p>Digite a senha para acessar o painel de administração.</p>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="admin-pwd" placeholder="Senha secreta" onkeydown="if(event.key==='Enter')checkAdmin()">
+      </div>
+      <button class="btn-primary" onclick="checkAdmin()">Entrar</button>
+    </div>
+
+    <!-- Panel -->
+    <div class="admin-panel" id="admin-panel" style="display:none">
+
+      <div class="panel-section">
+        <h3>➕ Cadastrar Novo Doce</h3>
+        <div class="inline-form" id="new-product-form">
+          <div class="form-group">
+            <label>Nome</label>
+            <input type="text" id="np-name" placeholder="Ex: Brigadeiro">
+          </div>
+          <div class="form-group">
+            <label>Preço (R$)</label>
+            <input type="number" id="np-price" placeholder="3.50" min="0" step="0.01">
+          </div>
+          <div class="form-group">
+            <label>Quantidade</label>
+            <input type="number" id="np-qty" placeholder="20" min="1">
+          </div>
+          <div class="form-group">
+            <label>Emoji</label>
+            <input type="text" id="np-emoji" placeholder="🍫" maxlength="2">
+          </div>
+        </div>
+        <button class="btn-primary" onclick="addProduct()">Adicionar ao Cardápio</button>
+      </div>
+
+      <div class="panel-section">
+        <h3>📦 Produtos no Cardápio</h3>
+        <div id="admin-products-list"></div>
+        <div id="no-products" style="color:var(--muted);font-size:14px;font-style:italic">Nenhum produto cadastrado.</div>
+      </div>
+
+      <div class="panel-section">
+        <h3>📋 Gerenciar Reservas</h3>
+        <div id="admin-reservations-list"></div>
+        <div id="no-reservations-admin" style="color:var(--muted);font-size:14px;font-style:italic">Nenhuma reserva ainda.</div>
+      </div>
+
+      <div class="panel-section" style="text-align:center">
+        <h3 style="justify-content:center">🔑 Chave Pix</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:16px">Configure sua chave Pix e QR Code abaixo:</p>
+        <div class="form-group">
+          <label>Chave Pix</label>
+          <input type="text" id="pix-key-input" placeholder="seu@email.com ou CPF">
+        </div>
+        <button class="btn-primary" onclick="savePixKey()">Salvar Chave Pix</button>
+        <hr class="divider">
+        <p style="color:var(--muted);font-size:12px">Para o QR Code: gere uma imagem em <strong>picpay.me</strong> ou no seu banco e substitua o placeholder.</p>
+      </div>
+
+      <div style="text-align:center">
+        <button class="btn-logout" onclick="logoutAdmin()">Sair do painel</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── RESERVE MODAL ── -->
+<div class="overlay" id="modal-overlay">
+  <div class="modal">
+    <span class="modal-emoji" id="modal-emoji">🍫</span>
+    <h2 id="modal-title">Reservar Brigadeiro</h2>
+    <p id="modal-subtitle">R$ 3,50 · Informe seu nome para reservar</p>
+    <input type="text" id="modal-name" placeholder="Seu nome" maxlength="50">
+    <button class="btn-confirm" onclick="confirmReserve()">Confirmar Reserva 🎉</button>
+    <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+    <div class="modal-pix">
+      <strong>💸 Pagamento via Pix</strong>
+      <div class="qr-placeholder" id="modal-qr">
+        [QR Code<br>Pix aqui]
+      </div>
+      <span id="modal-pix-key">alice@paixaodealice.com.br</span>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ──────────────────────────────────────────────
+//  CONFIG — edite aqui
+// ──────────────────────────────────────────────
+const ADMIN_PASSWORD = "alice123"; // 🔑 Troque esta senha!
+const DEFAULT_PIX_KEY = "alice@paixaodealice.com.br";
+
+// Google Apps Script URL — preencha após deploy
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwN0FUKg2vWAN2CUwAe0dtEKPhbIYGVbMIvXY5ljRH-Ooo2Tq5Hng2Xsqg1rdK4YUPF/exec";
+// ──────────────────────────────────────────────
+//  STATE
+// ──────────────────────────────────────────────
+let state = {
+  products: [],
+  reservations: [],
+  pixKey: DEFAULT_PIX_KEY,
+  adminLogged: false,
+  pendingProduct: null,
+};
+
+// ──────────────────────────────────────────────
+//  PERSISTENCE  (localStorage + Google Sheets)
+// ──────────────────────────────────────────────
+function saveLocal() {
+  localStorage.setItem("pda_products", JSON.stringify(state.products));
+  localStorage.setItem("pda_reservations", JSON.stringify(state.reservations));
+  localStorage.setItem("pda_pix", state.pixKey);
+}
+
+function loadLocal() {
+  try {
+    state.products     = JSON.parse(localStorage.getItem("pda_products"))     || sampleProducts();
+    state.reservations = JSON.parse(localStorage.getItem("pda_reservations")) || [];
+    state.pixKey       = localStorage.getItem("pda_pix") || DEFAULT_PIX_KEY;
+  } catch(e) {
+    state.products = sampleProducts();
+  }
+}
+
+function sampleProducts() {
+  return [
+    { id: uid(), name: "Brigadeiro", price: 3.50, qty: 20, reserved: 0, emoji: "🍫" },
+    { id: uid(), name: "Beijinho",   price: 3.50, qty: 15, reserved: 0, emoji: "⚪" },
+    { id: uid(), name: "Bicho de pé",price: 4.00, qty: 10, reserved: 0, emoji: "🍓" },
+    { id: uid(), name: "Ninho",      price: 4.50, qty: 12, reserved: 0, emoji: "🥛" },
+  ];
+}
+
+// Google Sheets sync (opcional)
+async function gasSync(action, data) {
+  if (!GAS_URL) return;
+  try {
+    await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action, ...data }),
+    });
+  } catch(e) { console.warn("GAS sync failed", e); }
+}
+
+// ──────────────────────────────────────────────
+//  UTILS
+// ──────────────────────────────────────────────
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function fmt(v) { return v.toLocaleString("pt-BR", { style:"currency", currency:"BRL" }); }
+
+function toast(msg, duration=2800) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), duration);
+}
+
+function copyPix() {
+  navigator.clipboard.writeText(state.pixKey).then(() => toast("Chave Pix copiada! 📋"));
+}
+
+// ──────────────────────────────────────────────
+//  VIEWS
+// ──────────────────────────────────────────────
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById("view-" + name).classList.add("active");
+  document.getElementById("tab-" + name).classList.add("active");
+
+  if (name === "catalog")      renderCatalog();
+  if (name === "reservations") renderReservations();
+  if (name === "admin")        renderAdmin();
+}
+
+// ──────────────────────────────────────────────
+//  CATALOG
+// ──────────────────────────────────────────────
+function renderCatalog() {
+  const grid  = document.getElementById("catalog-grid");
+  const empty = document.getElementById("catalog-empty");
+  const prods = state.products;
+
+  if (!prods.length) { grid.innerHTML = ""; empty.style.display = "block"; return; }
+  empty.style.display = "none";
+
+  grid.innerHTML = prods.map(p => {
+    const avail = p.qty - p.reserved;
+    let stockClass, stockLabel;
+    if (avail <= 0)  { stockClass = "stock-none"; stockLabel = "Esgotado"; }
+    else if (avail <= 3) { stockClass = "stock-low"; stockLabel = `⚠️ ${avail} restante${avail>1?"s":""}`; }
+    else             { stockClass = "stock-ok";   stockLabel = `✔ ${avail} disponíveis`; }
+
+    return `
+      <div class="card">
+        <div class="card-thumb">${p.emoji || "🍬"}</div>
+        <div class="card-body">
+          <div class="card-name">${p.name}</div>
+          <div class="card-price">${fmt(p.price)}</div>
+          <span class="stock-badge ${stockClass}">${stockLabel}</span>
+          <button class="btn-reserve" ${avail<=0?"disabled":""} onclick="openModal('${p.id}')">
+            ${avail<=0 ? "Esgotado" : "Reservar 🛒"}
+          </button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+// ──────────────────────────────────────────────
+//  MODAL
+// ──────────────────────────────────────────────
+function openModal(productId) {
+  const p = state.products.find(x => x.id === productId);
+  if (!p) return;
+  state.pendingProduct = p;
+  document.getElementById("modal-emoji").textContent   = p.emoji || "🍬";
+  document.getElementById("modal-title").textContent   = "Reservar " + p.name;
+  document.getElementById("modal-subtitle").textContent= fmt(p.price) + " · Informe seu nome para reservar";
+  document.getElementById("modal-name").value          = "";
+  document.getElementById("modal-pix-key").textContent = state.pixKey;
+  document.getElementById("modal-overlay").classList.add("open");
+  setTimeout(() => document.getElementById("modal-name").focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById("modal-overlay").classList.remove("open");
+  state.pendingProduct = null;
+}
+
+function confirmReserve() {
+  const name = document.getElementById("modal-name").value.trim();
+  if (!name) { toast("Por favor, informe seu nome 😊"); return; }
+  const p = state.pendingProduct;
+  if (!p) return;
+
+  const avail = p.qty - p.reserved;
+  if (avail <= 0) { toast("Ops! Produto esgotado 😢"); closeModal(); return; }
+
+  p.reserved++;
+  const res = {
+    id: uid(),
+    productId: p.id,
+    productName: p.name,
+    productEmoji: p.emoji || "🍬",
+    price: p.price,
+    buyerName: name,
+    status: "pending",
+    time: new Date().toLocaleString("pt-BR"),
+  };
+  state.reservations.push(res);
+  saveLocal();
+  gasSync("addReservation", { reservation: res });
+
+  closeModal();
+  renderCatalog();
+  toast(`🎉 Reservado com sucesso, ${name}!`);
+}
+
+// ──────────────────────────────────────────────
+//  RESERVATIONS VIEW
+// ──────────────────────────────────────────────
+function renderReservations() {
+  const list = document.getElementById("reservations-list");
+  const bar  = document.getElementById("summary-bar");
+  const res  = state.reservations;
+
+  const total = res.reduce((s,r)=>s+r.price, 0);
+  const paid  = res.filter(r=>r.status==="paid").reduce((s,r)=>s+r.price, 0);
+  const pend  = res.filter(r=>r.status==="pending").reduce((s,r)=>s+r.price, 0);
+
+  bar.innerHTML = `
+    <div class="sum-item"><span class="sum-label">Total Reservas</span><span class="sum-val">${res.length}</span></div>
+    <div class="sum-item"><span class="sum-label">Total R$</span><span class="sum-val rose">${fmt(total)}</span></div>
+    <div class="sum-item"><span class="sum-label">Recebido</span><span class="sum-val mint">${fmt(paid)}</span></div>
+    <div class="sum-item"><span class="sum-label">Pendente</span><span class="sum-val">${fmt(pend)}</span></div>`;
+
+  if (!res.length) { list.innerHTML = `<div class="empty-res">Nenhuma reserva ainda 🍬</div>`; return; }
+
+  list.innerHTML = [...res].reverse().map(r => `
+    <div class="res-card ${r.status==="paid"?"paid":""}">
+      <div class="res-info">
+        <div class="res-name">${r.productEmoji} ${r.buyerName}</div>
+        <div class="res-detail">${r.productName} · ${fmt(r.price)} · ${r.time}</div>
+      </div>
+      <div class="res-actions">
+        <span class="badge-${r.status==="paid"?"paid":"pend"}">${r.status==="paid"?"✔ Pago":"⏳ Pendente"}</span>
+      </div>
+    </div>`).join("");
+}
+
+// ──────────────────────────────────────────────
+//  ADMIN
+// ──────────────────────────────────────────────
+function checkAdmin() {
+  const pwd = document.getElementById("admin-pwd").value;
+  if (pwd === ADMIN_PASSWORD) {
+    state.adminLogged = true;
+    document.getElementById("admin-gate").style.display = "none";
+    document.getElementById("admin-panel").style.display = "flex";
+    renderAdminProducts();
+    renderAdminReservations();
+    document.getElementById("pix-key-input").value = state.pixKey;
+  } else {
+    toast("Senha incorreta 🔒");
+  }
+}
+
+function logoutAdmin() {
+  state.adminLogged = false;
+  document.getElementById("admin-gate").style.display = "block";
+  document.getElementById("admin-panel").style.display = "none";
+  document.getElementById("admin-pwd").value = "";
+  showView("catalog");
+}
+
+function renderAdmin() {
+  if (state.adminLogged) {
+    document.getElementById("admin-gate").style.display = "none";
+    document.getElementById("admin-panel").style.display = "flex";
+    renderAdminProducts();
+    renderAdminReservations();
+  }
+}
+
+function renderAdminProducts() {
+  const el = document.getElementById("admin-products-list");
+  const np = document.getElementById("no-products");
+  const ps = state.products;
+  if (!ps.length) { el.innerHTML = ""; np.style.display = "block"; return; }
+  np.style.display = "none";
+  el.innerHTML = ps.map(p => {
+    const avail = p.qty - p.reserved;
+    return `
+      <div class="product-row">
+        <div class="product-row-info">
+          <strong>${p.emoji} ${p.name}</strong>
+          <span> — ${fmt(p.price)} | Estoque: ${avail}/${p.qty}</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-sm btn-edit" onclick="editQty('${p.id}')">✏️ Editar Qtd</button>
+          <button class="btn-sm btn-del" onclick="removeProduct('${p.id}')">🗑</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderAdminReservations() {
+  const el = document.getElementById("admin-reservations-list");
+  const np = document.getElementById("no-reservations-admin");
+  const res = state.reservations;
+  if (!res.length) { el.innerHTML = ""; np.style.display = "block"; return; }
+  np.style.display = "none";
+  el.innerHTML = [...res].reverse().map(r => `
+    <div class="product-row">
+      <div class="product-row-info">
+        <strong>${r.productEmoji} ${r.buyerName}</strong>
+        <span> — ${r.productName} · ${fmt(r.price)} · ${r.time}</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        ${r.status==="pending"
+          ? `<button class="btn-sm btn-pay" onclick="markPaid('${r.id}')">✔ Marcar Pago</button>`
+          : `<span style="color:#2e7d55;font-size:13px;font-weight:600">✔ Pago</span>`}
+        <button class="btn-sm btn-del" onclick="deleteReservation('${r.id}')">🗑</button>
+      </div>
+    </div>`).join("");
+}
+
+function addProduct() {
+  const name  = document.getElementById("np-name").value.trim();
+  const price = parseFloat(document.getElementById("np-price").value);
+  const qty   = parseInt(document.getElementById("np-qty").value);
+  const emoji = document.getElementById("np-emoji").value.trim() || "🍬";
+
+  if (!name || isNaN(price) || isNaN(qty) || price<=0 || qty<=0) {
+    toast("Preencha todos os campos corretamente 📝"); return;
+  }
+
+  const p = { id: uid(), name, price, qty, reserved: 0, emoji };
+  state.products.push(p);
+  saveLocal();
+  gasSync("addProduct", { product: p });
+
+  document.getElementById("np-name").value  = "";
+  document.getElementById("np-price").value = "";
+  document.getElementById("np-qty").value   = "";
+  document.getElementById("np-emoji").value = "";
+  renderAdminProducts();
+  toast("Produto adicionado! 🎉");
+}
+
+function editQty(id) {
+  const p = state.products.find(x=>x.id===id);
+  if (!p) return;
+  const n = prompt(`Quantidade atual: ${p.qty}\nNova quantidade para "${p.name}":`, p.qty);
+  if (n === null) return;
+  const q = parseInt(n);
+  if (isNaN(q) || q < p.reserved) { toast("Quantidade inválida (não pode ser menor que as reservas)"); return; }
+  p.qty = q;
+  saveLocal();
+  renderAdminProducts();
+  toast("Quantidade atualizada ✅");
+}
+
+function removeProduct(id) {
+  if (!confirm("Remover este produto do cardápio?")) return;
+  state.products = state.products.filter(x=>x.id!==id);
+  saveLocal();
+  renderAdminProducts();
+  renderCatalog();
+  toast("Produto removido 🗑");
+}
+
+function markPaid(id) {
+  const r = state.reservations.find(x=>x.id===id);
+  if (!r) return;
+  r.status = "paid";
+  saveLocal();
+  gasSync("markPaid", { reservationId: id });
+  renderAdminReservations();
+  toast("Pagamento confirmado ✅");
+}
+
+function deleteReservation(id) {
+  if (!confirm("Excluir esta reserva?")) return;
+  const r = state.reservations.find(x=>x.id===id);
+  if (r) {
+    const p = state.products.find(x=>x.id===r.productId);
+    if (p && p.reserved > 0) p.reserved--;
+  }
+  state.reservations = state.reservations.filter(x=>x.id!==id);
+  saveLocal();
+  renderAdminReservations();
+  renderCatalog();
+  toast("Reserva excluída 🗑");
+}
+
+function savePixKey() {
+  const key = document.getElementById("pix-key-input").value.trim();
+  if (!key) { toast("Digite a chave Pix"); return; }
+  state.pixKey = key;
+  saveLocal();
+  // Update banner
+  document.querySelector("#pix-banner .pix-key").textContent = "📋 " + key;
+  toast("Chave Pix salva ✅");
+}
+
+// Close modal on overlay click
+document.getElementById("modal-overlay").addEventListener("click", function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ──────────────────────────────────────────────
+//  INIT
+// ──────────────────────────────────────────────
+loadLocal();
+renderCatalog();
+document.querySelector("#pix-banner .pix-key").textContent = "📋 " + state.pixKey;
+</script>
+</body>
+</html>
